@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const LINKS = [["top", "Space"], ["work", "Work"], ["about", "About"], ["path", "Path"], ["record", "Awards"], ["contact", "Contact"]];
+const LINKS = [["top", "Space"], ["work", "Work"], ["about", "About"], ["path", "Path"], ["record", "Awards and papers"], ["contact", "Contact"]];
 
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 const ago = (iso) => {

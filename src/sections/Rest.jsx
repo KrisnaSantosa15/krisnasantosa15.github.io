@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { awards, certs, kinds, projects } from "../data/items.js";
+import { awards, certs, kinds, papers, projects } from "../data/items.js";
 import { path, profile, toolbox } from "../data/profile.js";
 
 export function About() {
@@ -7,7 +7,7 @@ export function About() {
     <section id="about" data-scene="2" className="about wrap" aria-labelledby="about-h">
       <div className="about-text">
         <h2 id="about-h">Full-stack first, then the models got interesting</h2>
-        <p>I have been building for the web since vocational school, more than five years now. Machine learning arrived at university and stayed. Most of what I make sits where the two meet: a model is only useful once somebody can hold it.</p>
+        <p>I have been building for the web since vocational school, more than five years now. Machine learning arrived at university, turned into published research, and stayed. Most of what I make sits where the two meet: a model is only useful once somebody can hold it.</p>
         <p>That has meant sign language for deaf children, autism screening for special schools, and lately tools for my own desktop. I am a bit of a perfectionist about how things feel, which is why the menu at the top of this page bounces.</p>
         <dl className="toolbox">{toolbox.map((t) => <div key={t.name}><dt>{t.name}</dt><dd>{t.list}</dd></div>)}</dl>
         <p><a className="link" href={profile.resume} target="_blank" rel="noreferrer">Open my résumé (PDF)</a></p>
@@ -37,8 +37,13 @@ export function Record() {
           <li key={a.id}><a href={a.href} target="_blank" rel="noreferrer"><span className="award-title">{a.title}</span><span>{a.line}<small>{a.by}</small></span><span className="award-year">{a.year}</span></a></li>
         ))}</ol>
         <details className="certs"><summary>{certs.length} certificates</summary>
-          <ul>{certs.map((c) => <li key={c.id}><a href={c.href} target="_blank" rel="noreferrer">{c.title}</a><span>{c.by}, {c.year}</span></li>)}</ul>
+          <ul>{certs.map((c) => <li key={c.id}>{c.href ? <a href={c.href} target="_blank" rel="noreferrer">{c.title}</a> : <strong>{c.title}</strong>}<span>{c.by}, {c.year}</span></li>)}</ul>
         </details>
+
+        <h2>Papers</h2>
+        <ol className="awards">{papers.map((p) => (
+          <li key={p.id}><a href={p.href} target="_blank" rel="noreferrer"><span className="award-title">{p.title}</span><span>{p.line}<small>{p.by}</small></span><span className="award-year">{p.year}</span></a></li>
+        ))}</ol>
 
         <h2 id="archive">Every project, in a list</h2>
         <div className="chips" role="group" aria-label="Filter projects">
