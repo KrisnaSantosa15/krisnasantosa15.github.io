@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
+import { items, kinds } from "./data/items.js";
 import Notch from "./ui/Notch.jsx";
 import Hero from "./sections/Hero.jsx";
 import Work from "./sections/Work.jsx";
@@ -8,7 +9,8 @@ import { About, Contact, Path, Record } from "./sections/Rest.jsx";
 const ease = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 export default function App() {
-  const canvas = useRef(null), labels = useRef(null), space = useRef(null), lenis = useRef(null);
+  const canvas = useRef(null), labels = useRef(null), space = useRef(null), lenis = useRef(null), visited = useRef(new Set());
+  const chosen = useRef(() => {});
   const [section, setSection] = useState("top");
   const [item, setItem] = useState(null);
   const [exploring, setExploringState] = useState(false);
@@ -19,7 +21,7 @@ export default function App() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     import("./space/engine.js").then(({ createSpace }) => {
       if (!alive) return;
-      const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onSelect: (next) => { setItem(next); api.select(next?.id ?? null); } });
+      const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onSelect: (next) => chosen.current(next) });
       space.current = api;
       const move = (e) => { if (e.pointerType === "mouse") api.pointer(e.clientX, e.clientY); };
       const out = () => api.pointer(-1e4, -1e4, false);
@@ -56,7 +58,14 @@ export default function App() {
     return () => { l.destroy(); lenis.current = null; };
   }, []);
 
-  const choose = useCallback((next) => { setItem(next); space.current?.select(next?.id ?? null); }, []);
+  const choose = useCallback((next) => {
+    setItem(next); space.current?.select(next?.id ?? null);
+    if (!next) return;
+    visited.current.add(next.id);
+    window.dispatchEvent(new CustomEvent("island", { detail: { title: next.title, color: kinds[next.kind].color, note: `${visited.current.size} of ${items.length} found` } }));
+  }, []);
+
+  useEffect(() => { chosen.current = choose; }, [choose]);
 
   const setExploring = useCallback((on) => {
     setExploringState(on); space.current?.setExplore(on);

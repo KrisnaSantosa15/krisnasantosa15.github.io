@@ -24,6 +24,7 @@ export default function Notch({ section, go }) {
   const [open, setOpen] = useState(false);
   const [time, setTime] = useState("");
   const [push, setPush] = useState(null);
+  const [island, setIsland] = useState(null);
   const [camera, setCamera] = useState(false);
   const root = useRef(null), timer = useRef(0);
 
@@ -31,8 +32,11 @@ export default function Notch({ section, go }) {
     const tick = () => setTime(clock.format(new Date()));
     tick();
     const id = setInterval(tick, 5000), cam = (e) => setCamera(e.detail);
+    let hide = 0;
+    const show = (e) => { setIsland(e.detail); clearTimeout(hide); hide = setTimeout(() => setIsland(null), 3200); };
+    window.addEventListener("island", show);
     window.addEventListener("camera", cam);
-    return () => { clearInterval(id); window.removeEventListener("camera", cam); };
+    return () => { clearInterval(id); clearTimeout(hide); window.removeEventListener("island", show); window.removeEventListener("camera", cam); };
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -46,12 +50,12 @@ export default function Notch({ section, go }) {
   const hover = (on) => (e) => { if (e.pointerType !== "mouse") return; clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(on), on ? 60 : 260); };
   const current = LINKS.find(([id]) => id === section)?.[1] ?? "Space";
   return (
-    <header className={`notch${open ? " is-open" : ""}`} ref={root} onPointerEnter={hover(true)} onPointerLeave={hover(false)}
+    <header className={`notch${open ? " is-open" : island ? " is-island" : ""}`} ref={root} onPointerEnter={hover(true)} onPointerLeave={hover(false)}
       onBlur={(e) => { if (e.relatedTarget && !root.current.contains(e.relatedTarget)) setOpen(false); }}>
       <button type="button" className="notch-closed" aria-expanded={open} aria-controls="notch-nav" onClick={(e) => { if (e.detail === 0 || !matchMedia("(hover: hover)").matches) setOpen(!open); else setOpen(true); }}>
-        <span className="notch-name">{open ? "Krisna Santosa" : current}</span>
+        <span className="notch-name">{!open && island ? <><i style={{ background: island.color }} />{island.title}</> : open ? "Krisna Santosa" : current}</span>
         {camera ? <span className="notch-cam"><i />Camera on</span> : null}
-        <span className="notch-time"><span className="sr-only">Menu. Time in Garut </span>{time}</span>
+        <span className="notch-time"><span className="sr-only">Menu. Time in Garut </span>{!open && island ? island.note : time}</span>
       </button>
       <nav id="notch-nav" aria-label="Main" inert={!open}>
         <ul>{LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`} aria-current={section === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); setOpen(false); go(id); }}>{label}</a></li>)}</ul>
