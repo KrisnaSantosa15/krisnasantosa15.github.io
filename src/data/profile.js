@@ -1,7 +1,6 @@
 export const profile = {
   name: "Krisna Santosa",
   email: "mamang.krisna15@gmail.com",
-  resume: "/resume.pdf",
   github: "https://github.com/KrisnaSantosa15",
   linkedin: "https://linkedin.com/in/krisna-santosa",
   instagram: "https://www.instagram.com/krisna.santosa_15",

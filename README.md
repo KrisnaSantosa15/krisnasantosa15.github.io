@@ -24,7 +24,6 @@ npm run dev
 | Projects, awards, certificates | `src/data/items.js` |
 | Contact, toolbox, timeline | `src/data/profile.js` |
 | Demo texts | `src/sections/Work.jsx` |
-| Résumé | `public/resume.pdf` |
 | Portrait | `public/space/face.jpg` (light subject on black) |
 
 After editing `items.js`, regenerate positions and search vectors, then check search quality:
