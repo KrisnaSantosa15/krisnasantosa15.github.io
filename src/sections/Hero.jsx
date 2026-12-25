@@ -1,188 +1,140 @@
-import { useRef } from "react";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { profile } from "../data/profile";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { byId, items, kinds } from "../data/items.js";
+import { loadSearch, search } from "../space/search.js";
+import { explain, isPinching, startHand } from "../space/hand.js";
 
-const ease = [0.16, 1, 0.3, 1];
+const IDEAS = ["help for deaf children", "something to play", "susah tidur", "lost files"];
+const plain = items.filter((i) => i.kind !== "cert").length;
 
-export default function Hero() {
-  const ref = useRef(null);
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
-  const sy = useSpring(my, { stiffness: 60, damping: 18 });
-
-  const bgX = useTransform(sx, (v) => `${v * 100}%`);
-  const bgY = useTransform(sy, (v) => `${v * 100}%`);
-
-  const px = useTransform(sx, [0, 1], [24, -24]);
-  const py = useTransform(sy, [0, 1], [24, -24]);
-  const px2 = useTransform(sx, [0, 1], [-14, 14]);
-  const py2 = useTransform(sy, [0, 1], [-14, 14]);
-
-  const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width);
-    my.set((e.clientY - r.top) / r.height);
-  };
-
+function Card({ item, close }) {
   return (
-    <section
-      id="top"
-      ref={ref}
-      onMouseMove={onMove}
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28"
-    >
-      {/* Ambient gradient */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background: useTransform(
-            [bgX, bgY],
-            ([x, y]) =>
-              `radial-gradient(60rem 60rem at ${x} ${y}, rgba(214,255,61,0.18), transparent 55%), radial-gradient(40rem 40rem at ${100 - x}% ${100 - y}%, rgba(255,77,46,0.12), transparent 50%)`
-          ),
-        }}
-      />
-
-      {/* Grid */}
-      <svg
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.06]"
-        aria-hidden
-      >
-        <defs>
-          <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-            <path d="M64 0H0V64" fill="none" stroke="#0a0a0a" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#grid)" />
-      </svg>
-
-      {/* Floating cards — driven by profile data */}
-      <motion.div
-        style={{ x: px, y: py }}
-        className="pointer-events-none absolute right-[8%] top-[24%] z-10 hidden lg:block"
-      >
-        <div className="animate-float-y rounded-2xl border border-ink/15 bg-bone/70 px-4 py-3 backdrop-blur-md">
-          <p className="label mb-1">{profile.highlights[0].label}</p>
-          <p className="font-display text-lg font-semibold">{profile.highlights[0].value}</p>
-        </div>
-      </motion.div>
-
-      <motion.div
-        style={{ x: px2, y: py2 }}
-        className="pointer-events-none absolute left-[6%] top-[52%] z-10 hidden lg:block"
-      >
-        <div className="animate-float-y rounded-2xl border border-ink/15 bg-ink px-4 py-3 text-bone [animation-delay:-2s]">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-acid">
-            {profile.highlights[1].label}
-          </p>
-          <p className="mt-1 text-sm text-bone/70">{profile.highlights[1].value}</p>
-        </div>
-      </motion.div>
-
-      {/* Top meta */}
-      <div className="container-x flex items-start justify-between text-ink/55">
-        <motion.p
-          className="label max-w-[14rem]"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8, ease }}
-        >
-          Full-Stack Developer
-          <br />⟶ ML Engineer
-        </motion.p>
-        <motion.p
-          className="label hidden text-right md:block"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.28, duration: 0.8, ease }}
-        >
-          Portfolio
-          <br />
-          MMXXVI — Vol. 04
-        </motion.p>
-      </div>
-
-      {/* Headline */}
-      <div className="container-x mt-auto">
-        <h1 className="font-display font-semibold leading-[0.84] tracking-tightest">
-          <Block delay={0.3}>
-            <span className="block text-[clamp(3rem,15vw,18rem)]">CODE</span>
-          </Block>
-          <Block delay={0.42} className="relative">
-            <span className="block text-[clamp(3rem,15vw,18rem)]">
-              <span className="stroke-text">THAT</span>{" "}
-              <span className="font-serif italic text-ember">scales</span>
-            </span>
-          </Block>
-          <Block delay={0.54}>
-            <span className="flex items-end gap-[0.18em] text-[clamp(3rem,15vw,18rem)]">
-              <span>MODELS</span>
-              <span className="mb-[0.6em] inline-block h-[0.18em] w-[0.9em] animate-blink bg-ember" />
-            </span>
-          </Block>
-        </h1>
-
-        {/* Bottom row */}
-        <div className="mt-10 flex flex-col gap-8 border-t border-ink/15 pt-6 md:flex-row md:items-end md:justify-between">
-          <motion.p
-            className="max-w-md text-pretty text-[15px] leading-relaxed text-ink/75"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.9, ease }}
-          >
-            I'm <span className="font-medium text-ink">{profile.name}</span> —{" "}
-            {profile.heroIntro}
-          </motion.p>
-
-          <motion.div
-            className="flex items-center gap-6"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.82, duration: 0.9, ease }}
-          >
-            <a
-              href="#work"
-              data-cursor="explore"
-              className="group inline-flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.2em] text-ink"
-            >
-              <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-ink">
-                <motion.svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  className="transition-transform group-hover:translate-y-0.5"
-                  animate={{ y: [0, 3, 0] }}
-                  transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-                >
-                  <path d="M7 1v12M2 8l5 5 5-5" stroke="currentColor" fill="none" strokeWidth="1.4" />
-                </motion.svg>
-              </span>
-              Selected Work
-            </a>
-          </motion.div>
-        </div>
-      </div>
-    </section>
+    <article className="card" aria-live="polite">
+      <button type="button" className="close" aria-label="Close" onClick={close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
+      <p className="card-kind"><i style={{ background: kinds[item.kind].color }} />{kinds[item.kind].label}, {item.year}</p>
+      <h3>{item.title}</h3>
+      <p>{item.line}</p>
+      {item.metric ? <p className="card-metric">{item.metric}</p> : null}
+      {item.tech ? <p className="card-tech">{item.tech.join(", ")}</p> : null}
+      <p className="card-links">
+        {item.live ? <a className="link" href={item.live} target="_blank" rel="noreferrer">Open it</a> : null}
+        {item.href ? <a className="link" href={item.href} target="_blank" rel="noreferrer">{item.href.includes("github.com") ? "Source on GitHub" : "See the record"}</a> : null}
+        {!item.live && !item.href ? "Not publicly available" : null}
+      </p>
+    </article>
   );
 }
 
-function Block({ children, delay = 0, className = "" }) {
+export default function Hero({ space, item, choose, exploring, setExploring, has3d }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [hand, setHand] = useState({ state: "off", note: "" });
+  const input = useRef(null), stage = useRef(null), session = useRef(null), abort = useRef(null), cursor = useRef(null), run = useRef(0);
+
+  async function ask(q) {
+    const id = ++run.current;
+    setQuery(q);
+    if (!q.trim()) { setResults(null); choose(null); space.current?.showResults([]); return; }
+    try {
+      const table = await loadSearch();
+      if (id !== run.current) return;
+      const found = search(table, q);
+      setFailed(false); setResults(found); choose(null); space.current?.showResults(found);
+    } catch { if (id === run.current) { setFailed(true); setResults([]); } }
+  }
+
+  // Dragging, hovering and clicking in the space
+  useEffect(() => {
+    const el = stage.current; let down = null, moved = 0;
+    const move = (e) => {
+      if (down) {
+        const dx = e.clientX - down[0], dy = e.clientY - down[1]; moved += Math.abs(dx) + Math.abs(dy); down = [e.clientX, e.clientY];
+        if (moved > 6) space.current?.drag(dx, dy);
+      } else if (e.pointerType === "mouse") el.style.cursor = space.current?.hover(e.clientX, e.clientY) ? "pointer" : "grab";
+    };
+    const start = (e) => { if (e.button) return; down = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture(e.pointerId); };
+    const end = (e) => { if (!down) return; down = null; space.current?.release(); if (e.type === "pointerup" && moved <= 6) space.current?.click(e.clientX, e.clientY); };
+    const wheel = (e) => { if (!exploring) return; e.preventDefault(); space.current?.zoomBy(Math.exp(-e.deltaY * 0.0012)); };
+    const leave = () => space.current?.hover(-1e4, -1e4);
+    const on = [["pointermove", move], ["pointerdown", start], ["pointerup", end], ["pointercancel", end], ["pointerleave", leave]];
+    on.forEach(([k, f]) => el.addEventListener(k, f)); el.addEventListener("wheel", wheel, { passive: false });
+    return () => { on.forEach(([k, f]) => el.removeEventListener(k, f)); el.removeEventListener("wheel", wheel); };
+  }, [space, exploring]);
+
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && window.scrollY < window.innerHeight * 0.6) { e.preventDefault(); input.current.focus(); }
+      if (e.key === "Escape") { if (item) choose(null); else if (exploring) setExploring(false); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [item, exploring, choose, setExploring]);
+
+  // Steering by hand
+  const stopHand = useCallback(() => { abort.current?.abort(); session.current?.stop(); session.current = null; setHand({ state: "off", note: "" }); }, []);
+  useEffect(() => () => { abort.current?.abort(); session.current?.stop(); }, []);
+  useEffect(() => { if (!exploring && (session.current || abort.current)) stopHand(); }, [exploring, stopHand]);
+  async function toggleHand() {
+    if (hand.state !== "off") return stopHand();
+    setHand({ state: "loading", note: "Loading the hand model, about 20 MB the first time." });
+    const ctl = (abort.current = new AbortController());
+    let held = false, x = 0.5, y = 0.5;
+    try {
+      const s = await startHand((h) => {
+        const dot = cursor.current; if (!dot) return;
+        dot.style.opacity = h ? 1 : 0;
+        if (!h) { space.current?.steer(0, 0); return; }
+        // Midpoint of thumb and index, stretched so the edges are reachable.
+        const tx = ((h[4].x + h[8].x) / 2 - 0.5) * 1.5 + 0.5, ty = ((h[4].y + h[8].y) / 2 - 0.5) * 1.5 + 0.5;
+        x += (tx - x) * 0.35; y += (ty - y) * 0.35;
+        const px = x * window.innerWidth, py = y * window.innerHeight;
+        dot.style.transform = `translate(${px}px, ${py}px)`;
+        const edge = (v) => (Math.abs(v - 0.5) < 0.22 ? 0 : (v - 0.5 - Math.sign(v - 0.5) * 0.22) * 2.4);
+        space.current?.steer(-edge(x), -edge(y)); space.current?.hover(px, py);
+        const pinch = isPinching(h); dot.classList.toggle("is-pinching", pinch);
+        if (pinch && !held) space.current?.click(px, py);
+        held = pinch;
+      }, ctl.signal);
+      if (!s) return;
+      session.current = s;
+      setHand({ state: "on", note: "Move toward an edge to turn. Pinch to pick a dot. Video stays in this browser." });
+    } catch (e) { if (!ctl.signal.aborted) setHand({ state: "off", note: explain(e) }); }
+  }
+
   return (
-    <span className={`block overflow-hidden ${className}`}>
-      <motion.span
-        className="block"
-        initial={{ y: "105%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: 1, delay, ease }}
-      >
-        {children}
-      </motion.span>
-    </span>
+    <section id="top" data-scene="0" className={`hero${exploring ? " is-exploring" : ""}`} aria-label="Introduction">
+      <div className="hero-stage" ref={stage} aria-hidden="true" />
+      <div className="hero-copy">
+        <div className="hero-intro" inert={exploring}>
+          <h1>Krisna Santosa</h1>
+          <p className="lead">I train models and write the software that carries them. {plain} projects and awards float in this space, placed by what they mean. Describe one, in English or Indonesian, and you will travel to it.</p>
+        </div>
+        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (results?.length) choose(byId[results[0].id]); }}>
+          <label className="sr-only" htmlFor="q">Describe a project</label>
+          <input id="q" ref={input} value={query} autoComplete="off" spellCheck="false" placeholder="Describe a project" onFocus={() => loadSearch().catch(() => {})} onChange={(e) => ask(e.target.value)} />
+          {query ? <button type="button" className="search-clear" onClick={() => { ask(""); input.current.focus(); }}>Clear</button> : null}
+        </form>
+        {results === null ? (
+          <div className="chips" role="group" aria-label="Example searches">{IDEAS.map((i) => <button type="button" className="chip" key={i} onClick={() => ask(i)}>{i}</button>)}</div>
+        ) : (
+          <div role="status" className="results">
+            {failed ? <p>The search table did not load. Check your connection and type again.</p> : results.length === 0 ? <p>Nothing close to that here. Try a topic, a feeling or a tool.</p> : (
+              <ol>{results.map((r) => (
+                <li key={r.id}><button type="button" aria-pressed={item?.id === r.id} onClick={() => choose(byId[r.id])}>
+                  <span>{byId[r.id].title}</span><i aria-hidden="true"><b style={{ width: `${Math.round(r.score * 100)}%`, background: kinds[byId[r.id].kind].color }} /></i><span className="sr-only">{Math.round(r.score * 100)}% match</span>
+                </button></li>))}</ol>)}
+          </div>
+        )}
+      </div>
+      {item ? <Card item={item} close={() => choose(null)} /> : null}
+      {has3d ? (
+        <div className="hero-tools">
+          {exploring ? <button type="button" className="chip" onClick={toggleHand}>{hand.state === "off" ? "Steer with your hand" : hand.state === "loading" ? "Cancel" : "Turn camera off"}</button> : null}
+          <button type="button" className="chip" onClick={() => setExploring(!exploring)}>{exploring ? "Back to the page" : "Explore full screen"}</button>
+          <p role="status">{exploring ? hand.note || "Drag to turn, scroll to zoom, pick a dot." : ""}</p>
+        </div>
+      ) : null}
+      {hand.state === "on" ? <div className="hand-cursor" ref={cursor} aria-hidden="true" /> : null}
+    </section>
   );
 }

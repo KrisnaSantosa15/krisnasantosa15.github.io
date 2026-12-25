@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-space": "node build-space.mjs",
+    "build-terrain": "node build-terrain.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.0.0",
+    "pngjs": "^7.0.0",
+    "umap-js": "^1.4.0"
+  }
+}

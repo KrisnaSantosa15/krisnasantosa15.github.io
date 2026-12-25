@@ -1,34 +1,84 @@
-import SmoothScroll from "./components/SmoothScroll";
-import Cursor from "./components/Cursor";
-import Nav from "./components/Nav";
-import Preloader from "./components/Preloader";
-import Hero from "./sections/Hero";
-import Marquee from "./sections/Marquee";
-import Work from "./sections/Work";
-import About from "./sections/About";
-import Skills from "./sections/Skills";
-import Experience from "./sections/Experience";
-import Recognition from "./sections/Recognition";
-import Contact from "./sections/Contact";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
+import Notch from "./ui/Notch.jsx";
+import Hero from "./sections/Hero.jsx";
+import Work from "./sections/Work.jsx";
+import { About, Contact, Path, Record } from "./sections/Rest.jsx";
+
+const ease = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 export default function App() {
-  return (
-    <SmoothScroll>
-      <div className="grain" aria-hidden />
-      <Preloader />
-      <Cursor />
-      <Nav />
+  const canvas = useRef(null), labels = useRef(null), space = useRef(null), lenis = useRef(null);
+  const [section, setSection] = useState("top");
+  const [item, setItem] = useState(null);
+  const [exploring, setExploringState] = useState(false);
+  const [has3d, setHas3d] = useState(true);
 
+  useEffect(() => {
+    let alive = true, off = () => {};
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    import("./space/engine.js").then(({ createSpace }) => {
+      if (!alive) return;
+      const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onSelect: (next) => { setItem(next); api.select(next?.id ?? null); } });
+      space.current = api;
+      const move = (e) => { if (e.pointerType === "mouse") api.pointer(e.clientX, e.clientY); };
+      const out = () => api.pointer(-1e4, -1e4, false);
+      window.addEventListener("pointermove", move); document.documentElement.addEventListener("pointerleave", out);
+      off = () => { window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", out); api.dispose(); space.current = null; };
+      window.dispatchEvent(new Event("scroll"));
+    }).catch(() => setHas3d(false));
+    return () => { alive = false; off(); };
+  }, []);
+
+  useEffect(() => {
+    const parts = [...document.querySelectorAll("[data-scene]")];
+    const onScroll = () => {
+      const vh = window.innerHeight, rects = parts.map((p) => p.getBoundingClientRect());
+      // Each boundary contributes one step as it crosses the middle of the screen.
+      let scene = 0;
+      for (let i = 1; i < parts.length; i++) scene += ease((vh * 0.95 - rects[i].top) / (vh * 0.8));
+      const path = rects[3], paper = rects[4];
+      const covered = paper.top <= 0 && paper.bottom >= vh;
+      space.current?.setScene(scene, Math.min(1, Math.max(0, (vh / 2 - path.top) / path.height)), covered, Math.max(0, -rects[2].top));
+      const now = parts.findLast((_, i) => rects[i].top < vh * 0.5) ?? parts[0];
+      setSection(now.id);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const l = (lenis.current = new Lenis({ lerp: 0.12, autoRaf: true }));
+    return () => { l.destroy(); lenis.current = null; };
+  }, []);
+
+  const choose = useCallback((next) => { setItem(next); space.current?.select(next?.id ?? null); }, []);
+
+  const setExploring = useCallback((on) => {
+    setExploringState(on); space.current?.setExplore(on);
+    if (on) { window.scrollTo(0, 0); lenis.current?.stop(); } else lenis.current?.start();
+    document.documentElement.classList.toggle("exploring", on);
+  }, []);
+
+  const go = useCallback((id) => {
+    setExploring(false);
+    const el = document.getElementById(id);
+    if (lenis.current) lenis.current.scrollTo(el, { duration: 1.6 }); else el.scrollIntoView();
+    history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
+  }, [setExploring]);
+
+  return (
+    <>
+      <a className="skip" href="#work">Skip to the work</a>
+      <canvas ref={canvas} className="space" aria-hidden="true" />
+      <div ref={labels} className="labels" aria-hidden="true" />
+      <Notch section={section} go={go} />
       <main>
-        <Hero />
-        <Marquee />
-        <Work />
-        <About />
-        <Skills />
-        <Experience />
-        <Recognition />
-        <Contact />
+        <Hero space={space} item={item} choose={choose} exploring={exploring} setExploring={setExploring} has3d={has3d} />
+        <Work /><About /><Path /><Record /><Contact />
       </main>
-    </SmoothScroll>
+    </>
   );
 }
