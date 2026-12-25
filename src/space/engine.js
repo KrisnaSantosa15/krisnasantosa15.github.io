@@ -182,6 +182,9 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
   let W = 1, H = 1, halfW = 1, halfH = 1, wide = true, raf = 0, last = 0, start = 0, disposed = false;
   const shift = new THREE.Vector3(), v = new THREE.Vector3(), rot4 = new THREE.Matrix4(), euler = new THREE.Euler();
 
+  let shapesOn = !small, live = !small;
+  const buildWords = () => shapes.words(N, wide ? ["hatur nuhun"] : ["hatur", "nuhun"], halfW, halfH).then((p) => { if (!disposed) { geo.attributes.aWords.array.set(p); geo.attributes.aWords.needsUpdate = true; } });
+
   function resize() {
     const oldW = W;
     W = window.innerWidth; H = window.innerHeight; wide = W >= 900;
@@ -197,23 +200,30 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
     labelWidths.clear();
     if (Math.abs(oldW - W) > 1) {
       geo.attributes.aCloth.array.set(shapes.cloth(N, halfW, halfH)); geo.attributes.aCloth.needsUpdate = true;
-      shapes.words(N, wide ? ["hatur nuhun"] : ["hatur", "nuhun"], halfW, halfH).then((p) => { if (!disposed) { geo.attributes.aWords.array.set(p); geo.attributes.aWords.needsUpdate = true; } });
+      if (shapesOn) buildWords();
     }
     draw(0);
   }
 
-  shapes.face(N).then(({ pos, tone }) => {
-    geo.attributes.aFace.array.set(pos); geo.attributes.aFace.needsUpdate = true;
-    geo.attributes.aTone.array.set(tone); geo.attributes.aTone.needsUpdate = true;
-  }).catch(() => {});
-  shapes.terrain(N).then(({ pos, place }) => {
-    geo.attributes.aTerrain.array.set(pos); geo.attributes.aTerrain.needsUpdate = true;
-    peaks = PEAKS.map(([, , a, b]) => new THREE.Vector3(...place(a, b)));
-  }).catch(() => {});
+  // Phones build the shapes further down the page a little later, so opening stays light.
+  function buildShapes() {
+    if (shapesOn && small) return;
+    shapesOn = true;
+    if (small) buildWords();
+    shapes.face(N).then(({ pos, tone }) => {
+      geo.attributes.aFace.array.set(pos); geo.attributes.aFace.needsUpdate = true;
+      geo.attributes.aTone.array.set(tone); geo.attributes.aTone.needsUpdate = true;
+    }).catch(() => {});
+    shapes.terrain(N).then(({ pos, place }) => {
+      geo.attributes.aTerrain.array.set(pos); geo.attributes.aTerrain.needsUpdate = true;
+      peaks = PEAKS.map(([, , a, b]) => new THREE.Vector3(...place(a, b)));
+    }).catch(() => {});
+  }
+  if (!small) buildShapes();
 
   const toWorld = (p, out) => out.copy(p).sub(u.uCenter.value).applyMatrix3(u.uRot.value).multiplyScalar(u.uZoom.value * u.uIntro.value).add(u.uShift.value);
   const toScreen = (p) => { p.project(camera); return [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H, p.z]; };
-  const place = (el, x, y, on) => { el.style.opacity = on; if (on) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+  const place = (el, x, y, on) => { if (!on && el.style.opacity === "0") return; el.style.opacity = on; if (on) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
   const itemPos = items.map((i) => new THREE.Vector3(...layout[i.id]));
   const screen = items.map(() => [0, 0, 0]);
   const queryPos = new THREE.Vector3();
@@ -305,7 +315,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
     }
     layoutLabels(cloudness);
     layoutPeaks(Math.max(0, 1 - Math.abs(s - 3) * 2.2));
-    renderer.render(scene, camera);
+    if (live) renderer.render(scene, camera);
   }
 
   function loop(now) {
@@ -334,7 +344,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
   }
 
   const api = {
-    setScene(goal, progress, covered, faceScroll) { st.faceScroll = faceScroll; st.sceneGoal = goal; st.progress = progress; st.covered = covered; },
+    setScene(goal, progress, covered, faceScroll) { if (goal > 0.02 && !shapesOn) buildShapes(); st.faceScroll = faceScroll; st.sceneGoal = goal; st.progress = progress; st.covered = covered; },
     pointer(x, y, over = true) { if (Math.hypot(x - st.pointer.x, y - st.pointer.y) > 1) st.movedAt = performance.now(); st.pointer = { x, y, over }; },
     hover(x, y) { const id = pick(x, y); if (id !== st.hover) { st.hover = id; onHover?.(id ? byId[id] : null); } return id; },
     drag(dx, dy) { st.turnTo = null; st.dragging = true; st.yaw += dx * 0.006; st.pitch += dy * 0.006; st.yawV = dx * 0.25; st.pitchV = dy * 0.25; },
@@ -355,11 +365,16 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
       }
       aim(st.results.slice(0, 3), 1.35);
     },
-    dispose() { disposed = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); labels.replaceChildren(); geo.dispose(); nodeGeo.dispose(); lineGeo.dispose(); renderer.dispose(); },
+    dispose() { disposed = true; clearTimeout(later); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); labels.replaceChildren(); geo.dispose(); nodeGeo.dispose(); lineGeo.dispose(); renderer.dispose(); },
   };
   window.addEventListener("resize", resize);
   resize();
-  start = last = performance.now();
-  raf = requestAnimationFrame(loop);
+  let later = 0;
+  const begin = () => { if (disposed) return; live = true; start = last = performance.now(); raf = requestAnimationFrame(loop); };
+  if (small) {
+    // Compile shaders off the main thread where the browser can, then start.
+    renderer.compileAsync(scene, camera).then(begin, begin);
+    later = setTimeout(() => { if (!shapesOn) buildShapes(); }, 5000);
+  } else begin();
   return api;
 }

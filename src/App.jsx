@@ -20,7 +20,7 @@ export default function App() {
   useEffect(() => {
     let alive = true, off = () => {};
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("./space/engine.js").then(({ createSpace }) => {
+    const boot = () => import("./space/engine.js").then(({ createSpace }) => {
       if (!alive) return;
       const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onHover: (next) => { if (next) playItem(next.id, 0.07); }, onBlast: playGong, onSelect: (next) => chosen.current(next) });
       space.current = api;
@@ -32,7 +32,11 @@ export default function App() {
       off = () => { window.removeEventListener("click", click); window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", out); api.dispose(); space.current = null; };
       window.dispatchEvent(new Event("scroll"));
     }).catch(() => setHas3d(false));
-    return () => { alive = false; off(); };
+    if (window.innerWidth >= 760) { boot(); return () => { alive = false; off(); }; }
+    // On phones let the text settle before starting the 3D scene.
+    const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(() => { if (alive) boot(); }, { timeout: 1200 }) : setTimeout(() => { if (alive) boot(); }, 200));
+    if (document.readyState === "complete") whenIdle(); else window.addEventListener("load", whenIdle, { once: true });
+    return () => { alive = false; window.removeEventListener("load", whenIdle); off(); };
   }, []);
 
   useEffect(() => {
