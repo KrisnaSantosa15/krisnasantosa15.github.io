@@ -17,13 +17,18 @@ const vertex = /* glsl */ `
   uniform float uTime, uT, uIntro, uPx, uDim, uZoom, uFace, uYawT, uCopy, uQuiet, uWide;
   uniform int uFrom, uTo;
   uniform mat3 uRot;
-  uniform vec3 uCenter, uShift, uPointer;
+  uniform vec3 uCenter, uShift, uPointer, uPulseAt;
+  uniform float uPulse;
   uniform vec2 uFaceAt, uWordsAt, uTilt;
   varying vec3 vColor; varying float vAlpha;
 
   vec3 shape(int k, out vec3 col, out float alpha, out float size) {
     if (k == 0) {
       col = aColor; alpha = mix(.26, .85, aRnd.y * aRnd.y) * uDim; size = .55 + aRnd.x * aRnd.x * .75;
+      // A shell of light travelling outward from the last place visited.
+      float shell = distance(position, uPulseAt) - uPulse * 15.;
+      float glow = exp(-shell * shell * .45) * (1. - smoothstep(.5, 1.7, uPulse));
+      col = mix(col, vec3(1., .95, .8), glow); alpha = min(1., alpha + glow * .8); size *= 1. + glow * 1.2;
       vec3 p = position + .16 * sin(uTime * .35 + aRnd.x * 40. + vec3(0., 2., 4.));
       return uRot * (p - uCenter) * uZoom * uIntro + uShift;
     }
@@ -118,7 +123,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
   const u = {
     uTime: { value: 0 }, uT: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uPx: { value: 5 }, uDim: { value: 1 }, uZoom: { value: 1 }, uFace: { value: 1 }, uYawT: { value: 0 }, uCopy: { value: 0 }, uQuiet: { value: 1 }, uWide: { value: 1 },
     uFrom: { value: 0 }, uTo: { value: 1 }, uRot: { value: new THREE.Matrix3() }, uCenter: { value: new THREE.Vector3() }, uShift: { value: new THREE.Vector3() },
-    uPointer: { value: new THREE.Vector3(99, 99, 0) }, uFaceAt: { value: new THREE.Vector2() }, uWordsAt: { value: new THREE.Vector2() }, uTilt: { value: new THREE.Vector2() }, uShow: { value: 1 },
+    uPointer: { value: new THREE.Vector3(99, 99, 0) }, uFaceAt: { value: new THREE.Vector2() }, uWordsAt: { value: new THREE.Vector2() }, uTilt: { value: new THREE.Vector2() }, uShow: { value: 1 }, uPulseAt: { value: new THREE.Vector3() }, uPulse: { value: 9 },
   };
 
   // Particles
@@ -245,7 +250,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
 
   function draw(dt) {
     const busy = !reduced;
-    if (busy) u.uTime.value += dt;
+    if (busy) { u.uTime.value += dt; u.uPulse.value += dt; }
     st.sceneNow = reduced ? Math.round(st.sceneGoal) : damp(st.sceneNow, st.sceneGoal, 7, dt);
     const s = Math.min(SCENES.length - 1.0001, Math.max(0, st.sceneNow)), i = Math.floor(s);
     u.uFrom.value = SHAPE[SCENES[i]]; u.uTo.value = SHAPE[SCENES[i + 1]]; u.uT.value = s - i < 0.002 ? 0 : s - i > 0.998 ? 1 : s - i;
@@ -302,6 +307,8 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
     if (!st.covered) draw(dt);
   }
 
+  const pulse = (at) => { if (!reduced) { u.uPulseAt.value.copy(at); u.uPulse.value = 0; } };
+
   function aim(ids, zoom) {
     if (!ids.length) { st.centerGoal.set(0, 0, 0); st.zoomGoal = 1; st.turnTo = null; return; }
     const c = new THREE.Vector3();
@@ -329,13 +336,14 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
     click(x, y) { const id = pick(x, y, 30); onSelect?.(id ? byId[id] : null); return id; },
     zoomBy(f) { st.wheel = Math.max(0.6, Math.min(3.2, st.wheel * f)); },
     setExplore(on) { st.explore = on; if (!on) st.wheel = 1; },
-    select(id) { st.selected = id; if (id) aim([id], 1.75); else aim(st.results.slice(0, 3), 1.35); },
+    select(id) { st.selected = id; if (id) { aim([id], 1.75); pulse(itemPos[items.findIndex((x) => x.id === id)]); } else aim(st.results.slice(0, 3), 1.35); },
     showResults(list) {
       st.results = list.map((r) => r.id); st.selected = null; st.query = list.length > 0;
       if (list.length) {
         queryPos.set(0, 0, 0); let t = 0;
         for (const r of list) { const w = r.score ** 3; queryPos.addScaledVector(itemPos[items.findIndex((x) => x.id === r.id)], w); t += w; }
         queryPos.divideScalar(t);
+        pulse(queryPos);
       }
       aim(st.results.slice(0, 3), 1.35);
     },
