@@ -60,3 +60,14 @@ export function search(table, query, limit = 5) {
   });
   return scored.filter((s) => s.score > 0.2).sort((a, b) => b.score - a.score).slice(0, limit);
 }
+
+/** The projects, papers and awards closest in meaning to one item. */
+export function nearby(table, id, limit = 3) {
+  const { dim, itemVecs, ids } = table, at = ids.indexOf(id) * dim;
+  if (at < 0) return [];
+  return ids.map((other, i) => {
+    let dot = 0, l = 0;
+    for (let d = 0; d < dim; d++) { const x = itemVecs[i * dim + d]; dot += x * itemVecs[at + d]; l += x * x; }
+    return { id: other, score: dot / Math.sqrt(l) };
+  }).filter((x) => x.id !== id && !x.id.startsWith("c-")).sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.id);
+}

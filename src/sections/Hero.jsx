@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { byId, items, kinds } from "../data/items.js";
-import { loadSearch, search } from "../space/search.js";
+import { loadSearch, nearby, search } from "../space/search.js";
 import { useGhostTyping } from "./useGhostTyping.js";
 import { explain, isPinching, startHand } from "../space/hand.js";
 
-const IDEAS = ["help for deaf children", "something to play", "susah tidur", "lost files"];
+const IDEAS = ["help for deaf children", "something to play", "susah tidur"];
 const plain = items.filter((i) => i.kind !== "cert").length;
 
-function Card({ item, close }) {
+function Card({ item, choose }) {
+  const close = () => choose(null);
+  const [near, setNear] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    loadSearch().then((t) => { if (alive) setNear(nearby(t, item.id)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [item.id]);
   return (
     <article className="card" aria-live="polite">
       <button type="button" className="close" aria-label="Close" onClick={close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
@@ -21,6 +28,7 @@ function Card({ item, close }) {
         {item.href ? <a className="link" href={item.href} target="_blank" rel="noreferrer">{item.href.includes("github.com") ? "Source on GitHub" : item.kind === "paper" ? "Read the paper" : "See the record"}</a> : null}
         {!item.live && !item.href ? "No public link" : null}
       </p>
+      {near.length ? <div className="card-near"><p>Close by</p>{near.map((id) => <button type="button" key={id} onClick={() => choose(byId[id])}><i style={{ background: kinds[byId[id].kind].color }} />{byId[id].title}</button>)}</div> : null}
     </article>
   );
 }
@@ -50,6 +58,11 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
       const found = search(table, q);
       setFailed(false); setResults(found); choose(null); space.current?.showResults(found);
     } catch { if (id === run.current) { setFailed(true); setResults([]); } }
+  }
+
+  function surprise() {
+    const pool = items.filter((i) => i.kind !== "cert" && i.id !== item?.id);
+    setTouched(true); choose(pool[Math.floor(Math.random() * pool.length)]);
   }
 
   // Dragging, hovering and clicking in the space
@@ -125,7 +138,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
           {query ? <button type="button" className="search-clear" onClick={() => { ask(""); input.current.focus(); }}>Clear</button> : null}
         </form>
         {results === null ? (
-          <div className="chips" role="group" aria-label="Example searches">{IDEAS.map((i) => <button type="button" className="chip" key={i} onClick={() => ask(i)}>{i}</button>)}</div>
+          <div className="chips" role="group" aria-label="Example searches">{IDEAS.map((i) => <button type="button" className="chip" key={i} onClick={() => ask(i)}>{i}</button>)}<button type="button" className="chip chip-surprise" onClick={surprise}>Surprise me</button></div>
         ) : (
           <div role="status" className="results">
             {failed ? <p>The search table did not load. Check your connection and type again.</p> : results.length === 0 ? <p>Nothing close to that here. Try a topic, a feeling or a tool.</p> : (
@@ -136,7 +149,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
           </div>
         )}
       </div>
-      {item ? <Card item={item} close={() => choose(null)} /> : null}
+      {item ? <Card key={item.id} item={item} choose={choose} /> : null}
       {has3d ? (
         <div className="hero-tools">
           {exploring ? <button type="button" className="chip" onClick={toggleHand}>{hand.state === "off" ? "Steer with your hand" : hand.state === "loading" ? "Cancel" : "Turn camera off"}</button> : null}

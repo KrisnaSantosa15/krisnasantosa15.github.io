@@ -98,6 +98,8 @@ h1 { font-size: clamp(3.25rem, 1.2rem + 6.6vw, 7.25rem); font-stretch: 118%; fon
 .hero-tools { position: absolute; right: max(1.25rem, 50vw - 39rem); bottom: clamp(1.5rem, 6vh, 4.5rem); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; max-width: 26rem; }
 .hero .chip { background: var(--indigo); }
 .hero .chip:hover { background: #2a3b94; }
+.hero .chip-surprise { background: var(--gumading); border-color: var(--gumading); color: var(--indigo); font-weight: 650; }
+.hero .chip-surprise:hover { background: #ffe08c; }
 .hero-tools p { flex-basis: 100%; text-align: right; font-size: 0.9375rem; color: var(--mist); }
 .hero-tools p:empty { display: none; }
 .card { position: absolute; z-index: 3; right: max(1.25rem, 50vw - 39rem); top: 5.5rem; width: 21rem; padding: 1.4rem 1.5rem 1.5rem; border-radius: 1.4rem; background: var(--wax); color: var(--indigo); animation: pop 0.45s var(--settle); }
@@ -108,6 +110,11 @@ h1 { font-size: clamp(3.25rem, 1.2rem + 6.6vw, 7.25rem); font-stretch: 118%; fon
 .card-tech { font-size: 0.9375rem; color: #4a5390; }
 .card-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.9rem; }
 .card .link { text-decoration-color: var(--madder); }
+.card-near { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1.5px solid rgb(23 36 107 / 0.15); }
+.card-near p { font-size: 0.875rem; font-weight: 550; }
+.card-near button { display: flex; align-items: center; gap: 0.6rem; width: calc(100% + 1.2rem); min-height: 2.5rem; margin: 0 -0.6rem; padding: 0.3rem 0.6rem; border: 0; border-radius: 0.7rem; background: none; text-align: left; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
+.card-near button:hover { background: rgb(23 36 107 / 0.1); }
+.card-near i { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(23 36 107 / 0.35); }
 .close { position: absolute; right: 0.6rem; top: 0.6rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; }
 .close:hover { background: rgb(23 36 107 / 0.1); }
 .card :focus-visible, .record :focus-visible { outline-color: var(--madder); }
