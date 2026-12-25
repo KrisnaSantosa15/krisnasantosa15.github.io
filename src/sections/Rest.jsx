@@ -10,6 +10,7 @@ export function About() {
         <p>I have been building for the web since vocational school, more than five years now. Machine learning arrived at university, turned into published research, and stayed. Most of what I make sits where the two meet: a model is only useful once somebody can hold it.</p>
         <p>That has meant sign language for deaf children, autism screening for special schools, and lately tools for my own desktop. I am a bit of a perfectionist about how things feel, which is why the menu at the top of this page bounces.</p>
         <dl className="toolbox">{toolbox.map((t) => <div key={t.name}><dt>{t.name}</dt><dd>{t.list}</dd></div>)}</dl>
+        <p><a className="link" href={profile.cv} target="_blank" rel="noreferrer">Read my CV (PDF)</a></p>
       </div>
     </section>
   );
@@ -69,7 +70,7 @@ export function Contact() {
         <p className="contact-mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
         <div className="chips">
           <button type="button" className="chip" onClick={copy}><span role="status">{copied ? "Email copied" : "Copy email"}</span></button>
-          {[["LinkedIn", profile.linkedin], ["GitHub", profile.github], ["Instagram", profile.instagram], ["WhatsApp", profile.whatsapp]].map(([n, h]) => <a className="chip" key={n} href={h} target="_blank" rel="noreferrer">{n}</a>)}
+          {[["CV (PDF)", profile.cv], ["LinkedIn", profile.linkedin], ["GitHub", profile.github], ["Instagram", profile.instagram], ["WhatsApp", profile.whatsapp]].map(([n, h]) => <a className="chip" key={n} href={h} target="_blank" rel="noreferrer">{n}</a>)}
         </div>
       </div>
       <footer>Elevation data from Terrain Tiles on AWS. Word vectors from multilingual MiniLM.</footer>
