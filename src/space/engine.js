@@ -274,7 +274,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
     rot4.makeRotationFromEuler(euler.set(st.pitch, st.yaw, 0)); u.uRot.value.setFromMatrix4(rot4);
     st.center.lerp(st.centerGoal, 1 - Math.exp(-3 * dt)); u.uCenter.value.copy(st.center);
     st.zoom = damp(st.zoom, st.zoomGoal * st.wheel, 4, dt); u.uZoom.value = st.zoom * (wide ? 0.88 : 0.6);
-    if (st.explore) shift.set(0, wide ? 0 : halfH * 0.18, 0); else shift.set(wide ? halfW * (st.selected ? 0.2 : 0.42) : 0, wide ? 0 : halfH * 0.5, 0);
+    if (st.explore) shift.set(0, wide ? 0 : halfH * 0.18, 0); else shift.set(wide ? halfW * (st.selected ? 0.08 : 0.42) : 0, wide ? 0 : halfH * 0.5, 0);
     if (dt === 0) u.uShift.value.copy(shift); else u.uShift.value.lerp(shift, 1 - Math.exp(-4 * dt));
     u.uDim.value = damp(u.uDim.value, st.results.length || st.selected ? 0.4 : 1, 5, dt);
     u.uShow.value = cloudness;

@@ -62,7 +62,8 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
 
   function surprise() {
     const pool = items.filter((i) => i.kind !== "cert" && i.id !== item?.id);
-    run.current++; setTouched(true); choose(pool[Math.floor(Math.random() * pool.length)]);
+    if (run.current++ === 0) space.current?.showResults([]);
+    setTouched(true); choose(pool[Math.floor(Math.random() * pool.length)]);
   }
 
   // Dragging, hovering and clicking in the space
