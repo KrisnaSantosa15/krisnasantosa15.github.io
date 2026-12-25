@@ -80,6 +80,9 @@ h1 { font-size: clamp(3.25rem, 1.2rem + 6.6vw, 7.25rem); font-stretch: 118%; fon
 .search { position: relative; margin-top: 1.75rem; }
 .search input { width: 100%; height: 3.75rem; padding: 0 5rem 0 1.4rem; border: 0; border-radius: 1.1rem; background: var(--wax); color: var(--indigo); font-size: 1.125rem; font-weight: 550; }
 .search input::placeholder { color: #5f679b; opacity: 1; font-weight: 450; }
+.ghost { position: absolute; left: 1.4rem; top: 0; line-height: 3.75rem; font-size: 1.125rem; font-weight: 550; color: var(--indigo); white-space: nowrap; pointer-events: none; }
+.ghost::after { content: ""; display: inline-block; width: 2px; height: 1.35rem; margin-left: 2px; vertical-align: -0.25rem; background: var(--madder); animation: caret 1s steps(2, jump-none) infinite; }
+@keyframes caret { from { opacity: 1; } to { opacity: 0; } }
 .search-clear { position: absolute; right: 0.5rem; top: 0.5rem; height: 2.75rem; padding: 0 0.9rem; border: 0; background: none; color: var(--indigo); font-size: 0.9375rem; font-weight: 600; }
 .hero-copy .chips { margin-top: 0.9rem; min-height: 13.6rem; align-content: start; }
 .results { margin-top: 0.6rem; min-height: 13.9rem; }

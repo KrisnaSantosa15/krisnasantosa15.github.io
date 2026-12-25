@@ -78,7 +78,7 @@ export default function App() {
       <div ref={labels} className="labels" aria-hidden="true" />
       <Notch section={section} go={go} />
       <main>
-        <Hero space={space} item={item} choose={choose} exploring={exploring} setExploring={setExploring} has3d={has3d} />
+        <Hero space={space} here={section === "top"} item={item} choose={choose} exploring={exploring} setExploring={setExploring} has3d={has3d} />
         <Work /><About /><Path /><Record /><Contact />
       </main>
     </>
