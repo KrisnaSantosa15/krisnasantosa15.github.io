@@ -244,13 +244,13 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
 
   function layoutPeaks(amount) {
     peakEls.forEach((el, i) => {
-      if (!peaks || amount < 0.75 || (!wide && st.progress > 0.17)) return place(el, 0, 0, 0);
+      if (!peaks || amount < 0.75 || !wide) return place(el, 0, 0, 0);
       v.copy(peaks[i]);
       const s = Math.sin(u.uYawT.value), c = Math.cos(u.uYawT.value), x = v.x * c + v.z * s, z = -v.x * s + v.z * c;
       // Same column-major maths as the shader, for the fixed tilt.
       const a = 0.3, y = v.y * Math.cos(a) - z * Math.sin(a), z2 = v.y * Math.sin(a) + z * Math.cos(a);
       const [sx, sy, sz] = toScreen(v.set(x, y - 7.6, z2 - 5));
-      place(el, sx, sy - 44, sz < 1 && sx > (wide ? W * 0.44 : 8) && sx < W - 100 && (wide || sy < H * 0.55) ? 1 : 0);
+      place(el, sx, sy - 44, sz < 1 && sx > W * 0.44 && sx < W - 100 ? 1 : 0);
     });
   }
 
