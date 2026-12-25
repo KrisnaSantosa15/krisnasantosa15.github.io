@@ -23,8 +23,10 @@ export default function App() {
       space.current = api;
       const move = (e) => { if (e.pointerType === "mouse") api.pointer(e.clientX, e.clientY); };
       const out = () => api.pointer(-1e4, -1e4, false);
-      window.addEventListener("pointermove", move); document.documentElement.addEventListener("pointerleave", out);
-      off = () => { window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", out); api.dispose(); space.current = null; };
+      // A click on open background scatters the dots under it. The hero handles its own clicks.
+      const click = (e) => { if (!e.target.closest("a, button, input, summary, .demo, .record, .card, .hero, .notch") && !getSelection().toString()) api.blast(e.clientX, e.clientY); };
+      window.addEventListener("click", click); window.addEventListener("pointermove", move); document.documentElement.addEventListener("pointerleave", out);
+      off = () => { window.removeEventListener("click", click); window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", out); api.dispose(); space.current = null; };
       window.dispatchEvent(new Event("scroll"));
     }).catch(() => setHas3d(false));
     return () => { alive = false; off(); };

@@ -53,7 +53,7 @@ export default function Hero({ space, item, choose, exploring, setExploring, has
       } else if (e.pointerType === "mouse") el.style.cursor = space.current?.hover(e.clientX, e.clientY) ? "pointer" : "grab";
     };
     const start = (e) => { if (e.button) return; down = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture(e.pointerId); };
-    const end = (e) => { if (!down) return; down = null; space.current?.release(); if (e.type === "pointerup" && moved <= 6) space.current?.click(e.clientX, e.clientY); };
+    const end = (e) => { if (!down) return; down = null; space.current?.release(); if (e.type === "pointerup" && moved <= 6 && !space.current?.click(e.clientX, e.clientY)) space.current?.blast(e.clientX, e.clientY); };
     const wheel = (e) => { if (!exploring) return; e.preventDefault(); space.current?.zoomBy(Math.exp(-e.deltaY * 0.0012)); };
     const leave = () => space.current?.hover(-1e4, -1e4);
     const on = [["pointermove", move], ["pointerdown", start], ["pointerup", end], ["pointercancel", end], ["pointerleave", leave]];

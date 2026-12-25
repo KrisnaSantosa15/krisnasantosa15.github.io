@@ -17,7 +17,7 @@ const vertex = /* glsl */ `
   uniform float uTime, uT, uIntro, uPx, uDim, uZoom, uFace, uYawT, uCopy, uQuiet, uWide;
   uniform int uFrom, uTo;
   uniform mat3 uRot;
-  uniform vec3 uCenter, uShift, uPointer, uPulseAt;
+  uniform vec3 uCenter, uShift, uPointer, uPulseAt, uBlast;
   uniform float uPulse;
   uniform vec2 uFaceAt, uWordsAt, uTilt;
   varying vec3 vColor; varying float vAlpha;
@@ -68,6 +68,12 @@ const vertex = /* glsl */ `
     vec2 away = p.xy - uPointer.xy;
     float d = length(away);
     p.xy += away / max(d, .01) * uPointer.z * exp(-d * d * .55) * 1.1;
+    // uBlast: where the visitor clicked, and seconds since.
+    vec2 out2 = p.xy - uBlast.xy;
+    float r = length(out2), front = r - uBlast.z * 14.;
+    float hit = exp(-front * front * .22) * (1. - smoothstep(.15, 1.4, uBlast.z));
+    p.xy += out2 / max(r, .01) * hit * (1. + 2.4 * aRnd.y);
+    p.z += hit * 5. * aRnd.x;
     vColor = mix(ca, cb, t);
     vec4 mv = viewMatrix * vec4(p, 1.);
     vec4 clip = projectionMatrix * mv;
@@ -123,7 +129,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
   const u = {
     uTime: { value: 0 }, uT: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uPx: { value: 5 }, uDim: { value: 1 }, uZoom: { value: 1 }, uFace: { value: 1 }, uYawT: { value: 0 }, uCopy: { value: 0 }, uQuiet: { value: 1 }, uWide: { value: 1 },
     uFrom: { value: 0 }, uTo: { value: 1 }, uRot: { value: new THREE.Matrix3() }, uCenter: { value: new THREE.Vector3() }, uShift: { value: new THREE.Vector3() },
-    uPointer: { value: new THREE.Vector3(99, 99, 0) }, uFaceAt: { value: new THREE.Vector2() }, uWordsAt: { value: new THREE.Vector2() }, uTilt: { value: new THREE.Vector2() }, uShow: { value: 1 }, uPulseAt: { value: new THREE.Vector3() }, uPulse: { value: 9 },
+    uPointer: { value: new THREE.Vector3(99, 99, 0) }, uFaceAt: { value: new THREE.Vector2() }, uWordsAt: { value: new THREE.Vector2() }, uTilt: { value: new THREE.Vector2() }, uShow: { value: 1 }, uPulseAt: { value: new THREE.Vector3() }, uPulse: { value: 9 }, uBlast: { value: new THREE.Vector3(0, 0, 9) },
   };
 
   // Particles
@@ -250,7 +256,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
 
   function draw(dt) {
     const busy = !reduced;
-    if (busy) { u.uTime.value += dt; u.uPulse.value += dt; }
+    if (busy) { u.uTime.value += dt; u.uPulse.value += dt; u.uBlast.value.z += dt; }
     st.sceneNow = reduced ? Math.round(st.sceneGoal) : damp(st.sceneNow, st.sceneGoal, 7, dt);
     const s = Math.min(SCENES.length - 1.0001, Math.max(0, st.sceneNow)), i = Math.floor(s);
     u.uFrom.value = SHAPE[SCENES[i]]; u.uTo.value = SHAPE[SCENES[i + 1]]; u.uT.value = s - i < 0.002 ? 0 : s - i > 0.998 ? 1 : s - i;
@@ -334,6 +340,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
     release() { st.dragging = false; },
     steer(x, y) { st.turnTo = null; st.yawV = x * 1.6; st.pitchV = y * 1.2; },
     click(x, y) { const id = pick(x, y, 30); onSelect?.(id ? byId[id] : null); return id; },
+    blast(x, y) { if (!reduced) u.uBlast.value.set(((x / W) * 2 - 1) * halfW, (1 - (y / H) * 2) * halfH, 0); },
     zoomBy(f) { st.wheel = Math.max(0.6, Math.min(3.2, st.wheel * f)); },
     setExplore(on) { st.explore = on; if (!on) st.wheel = 1; },
     select(id) { st.selected = id; if (id) { aim([id], 1.75); pulse(itemPos[items.findIndex((x) => x.id === id)]); } else aim(st.results.slice(0, 3), 1.35); },
