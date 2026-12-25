@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setSound } from "./sound.js";
 
-const LINKS = [["top", "Space"], ["work", "Work"], ["about", "About"], ["path", "Path"], ["record", "Awards and papers"], ["contact", "Contact"]];
+const LINKS = [["top", "Space"], ["work", "Work"], ["about", "About"], ["path", "Path"], ["record", "Awards"], ["contact", "Contact"]];
 
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 const ago = (iso) => {
@@ -61,7 +61,7 @@ export default function Notch({ section, go }) {
       </button>
       <nav id="notch-nav" aria-label="Main" inert={!open}>
         <ul>{LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`} aria-current={section === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); setOpen(false); go(id); }}>{label}</a></li>)}</ul>
-        <div className="notch-foot"><p>{push ? <>Last pushed <a href={push.url} target="_blank" rel="noreferrer">{push.name}</a> {ago(push.at)}</> : "It is this time in Garut, West Java"}</p>
+        <div className="notch-foot"><p>{push ? <>Last pushed <a href={push.url} target="_blank" rel="noreferrer">{push.name}</a> {ago(push.at)}</> : "Garut, West Java time"}</p>
           <button type="button" aria-pressed={sound} onClick={() => { setSound(!sound); setSoundOn(!sound); }}>{sound ? "Turn sound off" : "Turn sound on"}</button></div>
       </nav>
     </header>

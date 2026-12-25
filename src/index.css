@@ -63,10 +63,10 @@ main { position: relative; z-index: 2; }
 .notch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notch-cam { display: flex; align-items: center; gap: 0.4rem; color: #6ee787; white-space: nowrap; }
 .notch-cam i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
-.notch nav { position: absolute; inset: 2.5rem 0 0; padding: 0.4rem 1.1rem 1rem; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; visibility: hidden; transform: scale(0.94); transform-origin: top; transition: opacity 0.15s, transform 0.3s, visibility 0s 0.15s; overflow: hidden; }
+.notch nav { position: absolute; inset: 2.5rem 0 0; padding: 0.4rem 1.1rem 1rem; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; visibility: hidden; transform: scale(0.94); transform-origin: top; transition: opacity 0.15s, transform 0.3s, visibility 0s 0.15s; overflow: hidden auto; }
 .notch.is-open nav { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s 0.1s, transform 0.5s var(--settle) 0.05s; }
 .notch ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 0.5rem; }
-.notch li a { display: block; padding: 0.42rem 0.7rem; margin-left: -0.7rem; border-radius: 0.7rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.45; text-decoration: none; }
+.notch li a { display: block; padding: 0.42rem 0.7rem; margin-left: -0.7rem; border-radius: 0.7rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.45; text-decoration: none; white-space: nowrap; }
 .notch li a:hover { background: #242424; }
 .notch li a[aria-current] { color: var(--gumading); }
 .notch nav p { font-size: 0.875rem; color: #b9b9b9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
