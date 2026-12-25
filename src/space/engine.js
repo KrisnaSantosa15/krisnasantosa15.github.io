@@ -118,7 +118,7 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const smooth = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 /** Throws if WebGL is unavailable; the page works without it. */
-export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
+export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduced }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 100);
   camera.position.z = CAM_Z;
@@ -340,7 +340,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, reduced }) {
     release() { st.dragging = false; },
     steer(x, y) { st.turnTo = null; st.yawV = x * 1.6; st.pitchV = y * 1.2; },
     click(x, y) { const id = pick(x, y, 30); onSelect?.(id ? byId[id] : null); return id; },
-    blast(x, y) { if (!reduced) u.uBlast.value.set(((x / W) * 2 - 1) * halfW, (1 - (y / H) * 2) * halfH, 0); },
+    blast(x, y) { onBlast?.(); if (!reduced) u.uBlast.value.set(((x / W) * 2 - 1) * halfW, (1 - (y / H) * 2) * halfH, 0); },
     zoomBy(f) { st.wheel = Math.max(0.6, Math.min(3.2, st.wheel * f)); },
     setExplore(on) { st.explore = on; if (!on) st.wheel = 1; },
     select(id) { st.selected = id; if (id) { aim([id], 1.75); pulse(itemPos[items.findIndex((x) => x.id === id)]); } else aim(st.results.slice(0, 3), 1.35); },

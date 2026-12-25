@@ -53,7 +53,7 @@ main { position: relative; z-index: 2; }
 .notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 0.75rem; height: 0.75rem; }
 .notch::before { right: calc(100% - 0.5px); background: radial-gradient(circle at 0 100%, transparent 0.72rem, #000 0.75rem); }
 .notch::after { left: calc(100% - 0.5px); background: radial-gradient(circle at 100% 100%, transparent 0.72rem, #000 0.75rem); }
-.notch.is-open { width: min(34rem, 100vw - 2.5rem); margin-left: max(-17rem, -50vw + 1.25rem); height: 13.25rem; border-radius: 0 0 1.75rem 1.75rem; }
+.notch.is-open { width: min(34rem, 100vw - 2.5rem); margin-left: max(-17rem, -50vw + 1.25rem); height: 14rem; border-radius: 0 0 1.75rem 1.75rem; }
 .notch.is-island { width: min(25rem, 100vw - 2.5rem); margin-left: max(-12.5rem, -50vw + 1.25rem); height: 3.25rem; border-radius: 0 0 1.5rem 1.5rem; }
 .notch.is-island .notch-closed { height: 3.25rem; font-size: 1rem; }
 .notch-name i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.6rem; border-radius: 50%; animation: land 0.6s var(--spring); }
@@ -71,6 +71,11 @@ main { position: relative; z-index: 2; }
 .notch li a[aria-current] { color: var(--gumading); }
 .notch nav p { font-size: 0.875rem; color: #b9b9b9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notch nav p a { color: #fff; }
+.notch-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.notch-foot p { min-width: 0; }
+.notch-foot button { flex: none; min-height: 2.25rem; padding: 0 0.9rem; border: 0; border-radius: 99px; background: #242424; font-size: 0.875rem; font-weight: 600; }
+.notch-foot button:hover { background: #363636; }
+.notch-foot button[aria-pressed="true"] { background: var(--gumading); color: #000; }
 
 /* Hero */
 .hero { position: relative; min-height: 100svh; display: grid; align-items: end; }

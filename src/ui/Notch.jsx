@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { setSound } from "./sound.js";
 
 const LINKS = [["top", "Space"], ["work", "Work"], ["about", "About"], ["path", "Path"], ["record", "Awards and papers"], ["contact", "Contact"]];
 
@@ -25,6 +26,7 @@ export default function Notch({ section, go }) {
   const [time, setTime] = useState("");
   const [push, setPush] = useState(null);
   const [island, setIsland] = useState(null);
+  const [sound, setSoundOn] = useState(false);
   const [camera, setCamera] = useState(false);
   const root = useRef(null), timer = useRef(0);
 
@@ -59,7 +61,8 @@ export default function Notch({ section, go }) {
       </button>
       <nav id="notch-nav" aria-label="Main" inert={!open}>
         <ul>{LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`} aria-current={section === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); setOpen(false); go(id); }}>{label}</a></li>)}</ul>
-        <p>{push ? <>Last pushed <a href={push.url} target="_blank" rel="noreferrer">{push.name}</a> {ago(push.at)}</> : "It is this time in Garut, West Java"}</p>
+        <div className="notch-foot"><p>{push ? <>Last pushed <a href={push.url} target="_blank" rel="noreferrer">{push.name}</a> {ago(push.at)}</> : "It is this time in Garut, West Java"}</p>
+          <button type="button" aria-pressed={sound} onClick={() => { setSound(!sound); setSoundOn(!sound); }}>{sound ? "Turn sound off" : "Turn sound on"}</button></div>
       </nav>
     </header>
   );

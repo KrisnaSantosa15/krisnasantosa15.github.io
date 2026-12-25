@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import { items, kinds } from "./data/items.js";
+import { playGong, playItem } from "./ui/sound.js";
 import Notch from "./ui/Notch.jsx";
 import Hero from "./sections/Hero.jsx";
 import Work from "./sections/Work.jsx";
@@ -21,7 +22,7 @@ export default function App() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     import("./space/engine.js").then(({ createSpace }) => {
       if (!alive) return;
-      const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onSelect: (next) => chosen.current(next) });
+      const api = createSpace({ canvas: canvas.current, labels: labels.current, reduced, onHover: (next) => { if (next) playItem(next.id, 0.07); }, onBlast: playGong, onSelect: (next) => chosen.current(next) });
       space.current = api;
       const move = (e) => { if (e.pointerType === "mouse") api.pointer(e.clientX, e.clientY); };
       const out = () => api.pointer(-1e4, -1e4, false);
@@ -61,6 +62,7 @@ export default function App() {
   const choose = useCallback((next) => {
     setItem(next); space.current?.select(next?.id ?? null);
     if (!next) return;
+    playItem(next.id, 0.2);
     visited.current.add(next.id);
     window.dispatchEvent(new CustomEvent("island", { detail: { title: next.title, color: kinds[next.kind].color, note: `${visited.current.size} of ${items.length} found` } }));
   }, []);

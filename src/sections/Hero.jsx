@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { byId, items, kinds } from "../data/items.js";
 import { loadSearch, nearby, search } from "../space/search.js";
+import { playResults } from "../ui/sound.js";
 import { useGhostTyping } from "./useGhostTyping.js";
 import { explain, isPinching, startHand } from "../space/hand.js";
 
@@ -56,7 +57,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
       const table = await loadSearch();
       if (id !== run.current) return;
       const found = search(table, q);
-      setFailed(false); setResults(found); choose(null); space.current?.showResults(found);
+      setFailed(false); setResults(found); choose(null); space.current?.showResults(found); playResults(found.map((r) => r.id));
     } catch { if (id === run.current) { setFailed(true); setResults([]); } }
   }
 
