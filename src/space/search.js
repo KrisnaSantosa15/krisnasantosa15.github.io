@@ -24,7 +24,7 @@ async function fetchFiles() {
 
 const tokens = (s) => s.toLowerCase().match(/[a-z0-9]{2,}/g) ?? [];
 const haystack = new Map(items.map((i) => [i.id, {
-  title: tokens(i.title), rest: new Set(tokens(`${i.text} ${i.line} ${i.kind} ${(i.tech ?? []).join(" ")} ${i.by ?? ""}`)),
+  title: tokens(i.title), rest: new Set(tokens(`${i.text} ${i.line} ${i.kind} ${i.also ?? ""} ${(i.tech ?? []).join(" ")} ${i.by ?? ""}`)),
 }]));
 
 /** Ranks items against free text: meaning first, with a boost for literal matches. */
@@ -56,7 +56,7 @@ export function search(table, query, limit = 5) {
       if (h.title.some((w) => w === t || (t.length > 3 && w.startsWith(t)))) literal += 0.4 * rare ** 3;
       else if (h.rest.has(t)) literal += 0.18 * rare ** 3;
     }
-    return { id, score: Math.min(0.99, Math.max(0, meaning) + Math.min(literal, 0.5)) - (id.startsWith("c-") ? 0.06 : 0) };
+    return { id, score: Math.min(0.99, Math.max(0, meaning) + Math.min(literal, 0.5)) - (id.startsWith("c-") ? 0.12 : 0) };
   });
   return scored.filter((s) => s.score > 0.2).sort((a, b) => b.score - a.score).slice(0, limit);
 }

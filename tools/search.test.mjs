@@ -17,4 +17,11 @@ for (const [q, want] of cases) {
   console.log(ok ? "ok  " : "MISS", q, "=>", got.map((g) => `${g.id} ${g.score.toFixed(2)}`).join(", "));
 }
 console.log(`${cases.length - miss}/${cases.length}`);
-process.exitCode = miss > 2 ? 1 : 0;
+
+// The searches the site itself suggests or types must put the right item first.
+const shown = { "reading emotion in faces": "p-vlm", "susah tidur": "sleep", "a dynamic island for windows": "notch", "sorting rubbish": "wastenet", "silsilah keluarga": "lineageflow", "help for deaf children": "silar", "files I forgot the name of": "search-by-memory", "belajar ngoding": "learnify", "something to play": "snake sudoku rps" };
+for (const [q, want] of Object.entries(shown)) {
+  const first = search(table, q, 1)[0]?.id;
+  if (!want.split(" ").includes(first)) { console.log("FIRST", q, "=>", first, "wanted", want); process.exitCode = 1; }
+}
+if (miss) process.exitCode = 1;

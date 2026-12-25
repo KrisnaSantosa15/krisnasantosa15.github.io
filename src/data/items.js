@@ -7,6 +7,7 @@
  * kind: native | vision | language | data | web | paper | award | cert
  * text: what the item is about. This is what gets embedded, so write it the way
  *       somebody would describe it from memory.
+ * also: optional extra words that should find it. Matched literally, no rebuild needed.
  */
 const gh = (repo) => `https://github.com/KrisnaSantosa15/${repo}`;
 const drive = (id) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
@@ -127,6 +128,7 @@ export const items = [
     text: "Predict obesity and body weight level from eating habits and physical activity. End-to-end MLOps pipeline. Health." },
   { id: "sleep", kind: "data", title: "Sleep Disorder Pipeline", year: 2025, tech: ["TFX", "TF Serving", "Prometheus", "Grafana"], metric: "88% validation accuracy", href: gh("sleep-disorder-prediction"),
     line: "A served and monitored model for insomnia and sleep apnea.",
+    also: "susah tidur",
     text: "Predict sleep disorder and insomnia from lifestyle and health data. MLOps deployment with monitoring." },
   { id: "fashion-etl", kind: "data", title: "Fashion ETL Pipeline", year: 2025, tech: ["BeautifulSoup", "PostgreSQL", "pytest"], href: gh("fashion-industry-etl-pipeline"),
     line: "Scrapes a competitor's catalogue into Postgres and Sheets.",
