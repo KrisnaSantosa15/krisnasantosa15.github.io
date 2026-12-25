@@ -177,7 +177,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
   const st = {
     sceneNow: 0, sceneGoal: 0, progress: 0, yaw: 0.5, pitch: 0.18, yawV: 0, pitchV: 0, zoom: 1, zoomGoal: 1, wheel: 1,
     center: new THREE.Vector3(), centerGoal: new THREE.Vector3(), results: [], query: null, hover: null, selected: null,
-    pointer: { x: -1e4, y: -1e4, over: false }, push: 0, explore: false, dragging: false, covered: false, turnTo: null, faceY: 0, faceScroll: 0,
+    pointer: { x: -1e4, y: -1e4, over: false }, push: 0, explore: false, dragging: false, covered: false, turnTo: null, faceY: 0, movedAt: 0, faceScroll: 0,
   };
   let W = 1, H = 1, halfW = 1, halfH = 1, wide = true, raf = 0, last = 0, start = 0, disposed = false;
   const shift = new THREE.Vector3(), v = new THREE.Vector3(), rot4 = new THREE.Matrix4(), euler = new THREE.Euler();
@@ -285,7 +285,8 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
     u.uYawT.value = -0.35 + st.progress * 0.8;
 
     const p = st.pointer;
-    st.push = damp(st.push, p.over && !st.dragging && !reduced ? 1 : 0, 5, dt);
+    // The dots close again once the pointer rests.
+    st.push = damp(st.push, p.over && performance.now() - st.movedAt < 350 && !st.dragging && !reduced ? 1 : 0, 5, dt);
     const px = ((p.x / W) * 2 - 1) * halfW, py = (1 - (p.y / H) * 2) * halfH;
     u.uPointer.value.set(px, py, st.push * (cloudness > 0.5 ? 0.35 : 1));
     u.uTilt.value.x = damp(u.uTilt.value.x, p.over && !reduced ? (px / halfW) * 0.35 : 0, 3, dt);
@@ -334,7 +335,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
 
   const api = {
     setScene(goal, progress, covered, faceScroll) { st.faceScroll = faceScroll; st.sceneGoal = goal; st.progress = progress; st.covered = covered; },
-    pointer(x, y, over = true) { st.pointer = { x, y, over }; },
+    pointer(x, y, over = true) { if (Math.hypot(x - st.pointer.x, y - st.pointer.y) > 1) st.movedAt = performance.now(); st.pointer = { x, y, over }; },
     hover(x, y) { const id = pick(x, y); if (id !== st.hover) { st.hover = id; onHover?.(id ? byId[id] : null); } return id; },
     drag(dx, dy) { st.turnTo = null; st.dragging = true; st.yaw += dx * 0.006; st.pitch += dy * 0.006; st.yawV = dx * 0.25; st.pitchV = dy * 0.25; },
     release() { st.dragging = false; },
