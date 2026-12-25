@@ -44,9 +44,8 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
 
   // Until the visitor joins in, the field types its own searches and the space answers them.
   const ghost = useGhostTyping(here && has3d && !touched && !query && !item && !exploring, (phrase) => {
-    const id = ++run.current;
-    loadSearch().then((table) => { if (id === run.current) space.current?.showResults(search(table, phrase)); }).catch(() => {});
-  }, () => { run.current++; space.current?.showResults([]); });
+    loadSearch().then((table) => { if (run.current === 0) space.current?.showResults(search(table, phrase)); }).catch(() => {});
+  }, () => { if (run.current === 0) space.current?.showResults([]); });
 
   async function ask(q) {
     setTouched(true);
@@ -63,7 +62,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
 
   function surprise() {
     const pool = items.filter((i) => i.kind !== "cert" && i.id !== item?.id);
-    setTouched(true); choose(pool[Math.floor(Math.random() * pool.length)]);
+    run.current++; setTouched(true); choose(pool[Math.floor(Math.random() * pool.length)]);
   }
 
   // Dragging, hovering and clicking in the space
@@ -75,7 +74,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
         if (moved > 6) space.current?.drag(dx, dy);
       } else if (e.pointerType === "mouse") el.style.cursor = space.current?.hover(e.clientX, e.clientY) ? "pointer" : "grab";
     };
-    const start = (e) => { if (e.button) return; setTouched(true); down = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture(e.pointerId); };
+    const start = (e) => { if (e.button) return; setTouched(true); if (run.current === 0) { run.current++; space.current?.showResults([]); } down = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture(e.pointerId); };
     const end = (e) => { if (!down) return; down = null; space.current?.release(); if (e.type === "pointerup" && moved <= 6 && !space.current?.click(e.clientX, e.clientY)) space.current?.blast(e.clientX, e.clientY); };
     const wheel = (e) => { if (!exploring) return; e.preventDefault(); space.current?.zoomBy(Math.exp(-e.deltaY * 0.0012)); };
     const leave = () => space.current?.hover(-1e4, -1e4);
@@ -134,7 +133,7 @@ export default function Hero({ space, here, item, choose, exploring, setExplorin
         </div>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (!query && ghost) ask(ghost); else if (results?.length) choose(byId[results[0].id]); }}>
           <label className="sr-only" htmlFor="q">Describe a project</label>
-          <input id="q" ref={input} value={query} autoComplete="off" spellCheck="false" placeholder={ghost === null ? "Describe a project" : ""} onFocus={() => { setTouched(true); loadSearch().catch(() => {}); }} onChange={(e) => ask(e.target.value)} />
+          <input id="q" ref={input} value={query} autoComplete="off" spellCheck="false" placeholder={ghost === null ? "Describe a project" : ""} onFocus={() => { setTouched(true); if (run.current === 0) { run.current++; space.current?.showResults([]); } loadSearch().catch(() => {}); }} onChange={(e) => ask(e.target.value)} />
           {ghost !== null && !query ? <span className="ghost" aria-hidden="true">{ghost}</span> : null}
           {query ? <button type="button" className="search-clear" onClick={() => { ask(""); input.current.focus(); }}>Clear</button> : null}
         </form>
