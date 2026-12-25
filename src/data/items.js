@@ -4,7 +4,7 @@
  * After adding or editing an item, regenerate its position and search vector:
  *   cd tools && npm install && npm run build-space
  *
- * kind: native | vision | language | data | web | award | cert
+ * kind: native | vision | language | data | web | paper | award | cert
  * text: what the item is about. This is what gets embedded, so write it the way
  *       somebody would describe it from memory.
  */
@@ -19,6 +19,7 @@ export const kinds = {
   language: { label: "Language and search", color: "#8ccbff" },
   data: { label: "Data and prediction", color: "#62d9a5" },
   web: { label: "Web products", color: "#e3a8f2" },
+  paper: { label: "Research", color: "#ff9ecb" },
   award: { label: "Awards", color: "#fff1cf" },
   cert: { label: "Certificates", color: "#93a0dc" },
 };
@@ -151,6 +152,27 @@ export const items = [
     line: "A site for an orphanage foundation in Bandung.",
     text: "Website for an orphanage charity foundation in Bandung helping orphans." },
 
+  { id: "pijak", kind: "web", title: "Pijak 2027", year: 2026, tech: ["PHP", "React", "TypeScript"], metric: "At Dicoding, with IBM SkillsBuild", live: "https://www.dicoding.com/pijak",
+    line: "Registration for a national web developer programme.",
+    text: "Scholarship program registration at Dicoding with IBM SkillsBuild. Students apply to become a web developer. Work, job, beasiswa." },
+  { id: "forum-ai", kind: "language", title: "Forum AI Assist", year: 2026, tech: ["LangChain", "RAG", "FastAPI"], metric: "At Dicoding",
+    line: "Answers student questions from course material and past discussions.",
+    text: "AI assistant chatbot answering student questions in the Dicoding class discussion forum with retrieval augmented generation RAG and LangChain LLM." },
+  { id: "add-ons", kind: "web", title: "Daily Add-Ons", year: 2026, tech: ["PHP", "React", "TypeScript"], metric: "At Dicoding",
+    line: "Buying learning access a day at a time.",
+    text: "Checkout, payment and purchase of daily add-ons for a learning subscription at Dicoding." },
+
+  // Research
+  { id: "p-vlm", kind: "paper", title: "Vision-Language Models for Emotion Recognition", year: 2026, by: "JOIV, International Journal on Informatics Visualization", href: "https://doi.org/10.62527/joiv.10.5.4447",
+    line: "In-context learning and LoRA fine-tuning measured against CNN baselines. First author.",
+    text: "Research paper: vision-language models for facial emotion recognition, in-context learning, LoRA fine-tuning and CNN baselines. Journal publication." },
+  { id: "p-quran", kind: "paper", title: "A REST API for Quran Recitation", year: 2024, by: "SEICT, Journal of Software Engineering, Information and Communication Technology", href: "https://ejournal.upi.edu/index.php/SEICT/article/view/70600",
+    line: "Speech models that check a recitation against the verse.",
+    text: "Research paper: machine learning REST API predicting Quran recitation from voice with Wav2Vec2. Journal publication." },
+  { id: "p-cekrek", kind: "paper", title: "CekRek at SLB Satria Galdin", year: 2024, by: "Jurnal ABDINUS", href: "https://ojs.unpkediri.ac.id/index.php/PPM/article/view/23391",
+    line: "Training teachers and parents to use the autism screening system.",
+    text: "Community service paper: training teachers and parents to use an autism assessment system in a special education school. Journal publication." },
+
   // Awards
   { id: "a-lidm", kind: "award", title: "2nd place, LIDM", year: 2024, by: "Ministry of Education, Culture, Research and Technology", href: "https://linkedin.com/posts/krisna-santosa_lidm2024-digitalinnovation-ar-activity-7237514674529779713-i7rm",
     line: "National student digital innovation competition, with SILAR.", text: "Second place award winner at national student digital innovation competition for sign language augmented reality." },
@@ -171,6 +193,9 @@ export const items = [
 
   // Certificates
   ...[
+    ["AWS Certified AI Practitioner", 2026, "Amazon Web Services", "https://www.credly.com/badges/fa7c89e9-afdb-432f-964c-f36301f95e82", "Amazon AWS cloud artificial intelligence certification"],
+    ["AWS Certified Cloud Practitioner", 2025, "Amazon Web Services", undefined, "Amazon AWS cloud computing certification"],
+    ["Machine Learning with TensorFlow (DCML)", 2025, "dev.cert by dev.id", "https://dev.id/certificate/verify/QLWLRK2W9X", "Professional machine learning developer certification with TensorFlow"],
     ["CompTIA Linux+", 2022, "CompTIA", drive("11K26cz0wUsbH5zzNQHvpngIvhxMdDdsk"), "Linux server administration, networking and shell scripting certificate"],
     ["Junior Web Developer", 2022, "BNSP", drive("1-YBiVhGV8FrpKExwXVRxOome6JvIAJwz"), "Web development professional certification, HTML CSS JavaScript"],
     ["Generative Adversarial Networks", 2024, "Coursera specialization", coursera("56d2716c7f86085817f0cd0fe7762897"), "Generative adversarial networks course, generating images"],
@@ -199,6 +224,7 @@ export const items = [
 ];
 
 export const byId = Object.fromEntries(items.map((item) => [item.id, item]));
-export const projects = items.filter((i) => !["award", "cert"].includes(i.kind));
+export const projects = items.filter((i) => !["award", "cert", "paper"].includes(i.kind));
+export const papers = items.filter((i) => i.kind === "paper");
 export const awards = items.filter((i) => i.kind === "award");
 export const certs = items.filter((i) => i.kind === "cert");

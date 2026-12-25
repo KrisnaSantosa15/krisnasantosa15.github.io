@@ -8,7 +8,7 @@ const cases = [
   ["something with hands", "bisindo hand-audio"], ["talking without a voice", "bisindo silar quran-speech"], ["deaf children", "silar bisindo"], ["recycling", "wastenet"], ["feeling sad", "mental-health chillmind emotion"],
   ["family", "lineageflow"], ["weather", "temperature"], ["movies to watch", "anime"], ["lost files", "search-by-memory"], ["animals", "mammals"],
   ["games", "snake sudoku"], ["music player", "notch"], ["trouble sleeping", "sleep"], ["windows desktop app", "notch wharf"], ["shopping", "olist beverage fashion-etl"],
-  ["bahasa isyarat", "bisindo silar"], ["sampah", "wastenet"], ["cuaca besok", "temperature"], ["kesehatan mental mahasiswa", "chillmind mental-health"], ["anak autis", "cekrek"], ["cari file yang hilang", "search-by-memory"], ["silsilah keluarga", "lineageflow"], ["buku", "books"], ["juara lomba", "a-lks-prov a-lks-dist a-lidm a-kibb a-mtqmn"], ["quran", "quran-speech a-mtqmn"], ["susah tidur", "sleep"], ["belajar ngoding", "learnify"],
+  ["bahasa isyarat", "bisindo silar"], ["sampah", "wastenet"], ["cuaca besok", "temperature"], ["kesehatan mental mahasiswa", "chillmind mental-health"], ["anak autis", "cekrek"], ["cari file yang hilang", "search-by-memory"], ["silsilah keluarga", "lineageflow"], ["buku", "books"], ["juara lomba", "a-lks-prov a-lks-dist a-lidm a-kibb a-mtqmn"], ["quran", "quran-speech a-mtqmn"], ["susah tidur", "sleep"], ["belajar ngoding", "learnify"], ["student questions", "forum-ai"], ["beasiswa", "pijak"], ["reading faces", "p-vlm face-recognition engagement"], ["aws cloud", "c-1 c-2"],
 ];
 let miss = 0;
 for (const [q, want] of cases) {
