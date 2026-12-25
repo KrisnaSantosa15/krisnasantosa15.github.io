@@ -5,7 +5,7 @@ export const profile = {
   github: "https://github.com/KrisnaSantosa15",
   linkedin: "https://linkedin.com/in/krisna-santosa",
   instagram: "https://www.instagram.com/krisna.santosa_15",
-  whatsapp: "https://wa.me/6281318012627?text=Hello%20Krisna%2C%20I%20found%20you%20through%20your%20website.",
+  whatsapp: "https://wa.me/6285156939457?text=Hello%20Krisna%2C%20I%20found%20you%20through%20your%20website.",
 };
 
 export const toolbox = [
