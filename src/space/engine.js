@@ -28,7 +28,7 @@ const vertex = /* glsl */ `
       // A shell of light travelling outward from the last place visited.
       float shell = distance(position, uPulseAt) - uPulse * 15.;
       float glow = exp(-shell * shell * .45) * (1. - smoothstep(.5, 1.7, uPulse));
-      col = mix(col, vec3(1., .95, .8), glow); alpha = min(1., alpha + glow * .8); size *= 1. + glow * 1.2;
+      col = mix(col, vec3(1., .95, .8), glow); alpha = min(1., alpha + glow * .6); size *= 1. + glow * .7;
       vec3 p = position + .16 * sin(uTime * .35 + aRnd.x * 40. + vec3(0., 2., 4.));
       return uRot * (p - uCenter) * uZoom * uIntro + uShift;
     }
@@ -239,7 +239,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
       place(el, x + (must || st.results.includes(id) ? 24 : 16), y - 12, 1);
     }
     for (const [id, el] of labelEls) if (!shown.has(id)) place(el, 0, 0, 0);
-    if (st.query && visible) { const [x, y] = toScreen(toWorld(queryPos, v)); place(queryLabel, x + 10, y - 12, wide || st.explore ? 1 : 0); } else place(queryLabel, 0, 0, 0);
+    if (st.query && visible) { const [x, y] = toScreen(toWorld(queryPos, v)); const clash = boxes.some((b) => x + 10 < b[2] && x + 100 > b[0] && y - 13 < b[3] && y + 13 > b[1]); place(queryLabel, x + 10, y - 12, !clash && (wide || st.explore) ? 1 : 0); } else place(queryLabel, 0, 0, 0);
   }
 
   function layoutPeaks(amount) {
@@ -274,7 +274,7 @@ export function createSpace({ canvas, labels, onHover, onSelect, onBlast, reduce
     rot4.makeRotationFromEuler(euler.set(st.pitch, st.yaw, 0)); u.uRot.value.setFromMatrix4(rot4);
     st.center.lerp(st.centerGoal, 1 - Math.exp(-3 * dt)); u.uCenter.value.copy(st.center);
     st.zoom = damp(st.zoom, st.zoomGoal * st.wheel, 4, dt); u.uZoom.value = st.zoom * (wide ? 0.88 : 0.6);
-    if (st.explore) shift.set(0, wide ? 0 : halfH * 0.18, 0); else shift.set(wide ? halfW * 0.42 : 0, wide ? 0 : halfH * 0.5, 0);
+    if (st.explore) shift.set(0, wide ? 0 : halfH * 0.18, 0); else shift.set(wide ? halfW * (st.selected ? 0.2 : 0.42) : 0, wide ? 0 : halfH * 0.5, 0);
     if (dt === 0) u.uShift.value.copy(shift); else u.uShift.value.lerp(shift, 1 - Math.exp(-4 * dt));
     u.uDim.value = damp(u.uDim.value, st.results.length || st.selected ? 0.4 : 1, 5, dt);
     u.uShow.value = cloudness;
