@@ -17,8 +17,8 @@ function Card({ item, close }) {
       {item.tech ? <p className="card-tech">{item.tech.join(", ")}</p> : null}
       <p className="card-links">
         {item.live ? <a className="link" href={item.live} target="_blank" rel="noreferrer">Open it</a> : null}
-        {item.href ? <a className="link" href={item.href} target="_blank" rel="noreferrer">{item.href.includes("github.com") ? "Source on GitHub" : "See the record"}</a> : null}
-        {!item.live && !item.href ? "Not publicly available" : null}
+        {item.href ? <a className="link" href={item.href} target="_blank" rel="noreferrer">{item.href.includes("github.com") ? "Source on GitHub" : item.kind === "paper" ? "Read the paper" : "See the record"}</a> : null}
+        {!item.live && !item.href ? "No public link" : null}
       </p>
     </article>
   );
@@ -107,7 +107,7 @@ export default function Hero({ space, item, choose, exploring, setExploring, has
       <div className="hero-copy">
         <div className="hero-intro" inert={exploring}>
           <h1>Krisna Santosa</h1>
-          <p className="lead">I train models and write the software that carries them. {plain} projects and awards float in this space, placed by what they mean. Describe one, in English or Indonesian, and you will travel to it.</p>
+          <p className="lead">Product engineer at Dicoding. I train models and write the software that carries them. {plain} projects, papers and awards float here, placed by what they mean. Describe one, in English or Indonesian, and you will travel to it.</p>
         </div>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (results?.length) choose(byId[results[0].id]); }}>
           <label className="sr-only" htmlFor="q">Describe a project</label>
