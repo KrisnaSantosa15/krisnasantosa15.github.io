@@ -9,8 +9,20 @@ const A = ({ href, children }) => <a className="link" href={href} target="_blank
 export default function Work() {
   return (
     <section id="work" data-scene="1" className="work wrap" aria-labelledby="work-h">
+      <div className="day">
+        <div>
+          <h2 id="work-h">By day, I build Dicoding</h2>
+          <p>Since March 2026 I have been a product engineer at Dicoding, an Indonesian platform for learning to build software. I work across PHP, React and TypeScript, writing the tests first, and have merged more than 200 pull requests into the main product.</p>
+        </div>
+        <dl>
+          <div><dt>Pijak 2027</dt><dd>Registration for the web developer programme run with IBM SkillsBuild. <A href="https://www.dicoding.com/pijak">See Pijak</A></dd></div>
+          <div><dt>Forum AI Assist</dt><dd>A first answer for student questions, grounded in course material and past discussions.</dd></div>
+          <div><dt>Daily Add-Ons</dt><dd>The purchase flow for buying learning access a day at a time.</dd></div>
+        </dl>
+      </div>
+
       <header className="work-head">
-        <h2 id="work-h">Some of it runs right here</h2>
+        <h2>After hours, I build things you can play with</h2>
         <p>These four are small versions rebuilt for the browser. Each shows the idea at the centre of a real project, and the repository holds the full thing.</p>
       </header>
 
